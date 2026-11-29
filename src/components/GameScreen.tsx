@@ -167,13 +167,38 @@ export default function GameScreen({ config, onFinished, onRestart }: { config: 
         return true;
       }
       if (goal === 'promote' && lastMove?.promotion) {
-        const res = lastMove.color === 'w' ? '1-0' : '0-1';
-        finishGame(res, moverWasUser ? 'Promoveu um peão' : 'O adversário promoveu primeiro', ucis, sanList, { passed: moverWasUser });
-        return true;
+        if (moverWasUser) {
+          const opp: Color = uc === 'w' ? 'b' : 'w';
+          const hanging = g.attackers(lastMove.to, opp).length > 0 && g.attackers(lastMove.to, uc).length === 0;
+          if (hanging) {
+            setMessage('A nova peça pode ser capturada de graça — a promoção só conta se ela sobreviver. Continue jogando!');
+          } else {
+            finishGame(lastMove.color === 'w' ? '1-0' : '0-1', 'Promoveu um peão', ucis, sanList, { passed: true });
+            return true;
+          }
+        } else {
+          finishGame(lastMove.color === 'w' ? '1-0' : '0-1', 'O adversário promoveu primeiro', ucis, sanList, { passed: false });
+          return true;
+        }
       }
       if (config.maxMoves && userMoves >= config.maxMoves && moverWasUser) {
         if (goal === 'survive') {
-          finishGame('1/2-1/2', `Resistiu ${config.maxMoves} lances`, ucis, sanList, { passed: true });
+          // confere com o motor se a posição continua defensável
+          token.current++;
+          setThinking(true);
+          getEngine()
+            .analyze(g.fen(), { depth: 16 })
+            .then((r) => {
+              if (!mounted.current) return;
+              const cp = r.lines[0] ? scoreToCp(r.lines[0].score) : 0;
+              const userPov = g.turn() === uc ? cp : -cp;
+              setThinking(false);
+              const ok = userPov > -200;
+              finishGame(ok ? '1/2-1/2' : '*', ok ? `Resistiu ${config.maxMoves} lances com a posição defendida` : 'O prazo acabou, mas a posição já estava perdida', ucis, sanList, {
+                passed: ok,
+                goalText: ok ? undefined : 'O motor avalia a posição final como perdida para você.',
+              });
+            });
           return true;
         }
         if (goal === 'mate' || goal === 'promote') {

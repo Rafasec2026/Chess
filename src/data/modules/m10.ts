@@ -1,0 +1,158 @@
+import type { Module } from '../types';
+
+export const m10: Module = {
+  id: 'm10',
+  level: 'intermediario',
+  order: 10,
+  title: 'Finais de Peões',
+  subtitle: 'Regra do quadrado, oposição e casas-chave',
+  icon: '👑',
+  eloStart: 1300,
+  eloEnd: 1400,
+  lessons: [
+    {
+      id: 'm10-l1',
+      title: 'A regra do quadrado',
+      summary: 'O rei alcança o peão? Desenhe o quadrado.',
+      steps: [
+        {
+          type: 'diagram',
+          title: 'O quadrado do peão',
+          fen: '8/8/8/8/P7/8/6k1/K7 w - - 0 1',
+          highlights: ['a4', 'b4', 'c4', 'd4', 'e4', 'a8', 'e8', 'b8', 'c8', 'd8', 'e5', 'e6', 'e7', 'a5', 'a6', 'a7'],
+          body:
+            'Para saber se o rei alcança um peão passado sem ajuda, imagine um **quadrado** com um lado indo do peão até a casa de promoção.\n\n- Se o rei adversário **consegue entrar no quadrado** no seu lance, ele alcança o peão.\n- Se não, o peão promove.\n\nAqui, com as brancas jogando, o quadrado vai de a4 a e8. O rei preto em g2 está fora e não consegue entrar: **a5** e o peão corre para a dama. (Se o peão estiver na casa inicial, conte a partir da 3ª fileira, por causa do avanço duplo.)',
+        },
+        {
+          type: 'exercise',
+          title: 'A corrida',
+          fen: '8/8/8/8/P7/8/6k1/K7 w - - 0 1',
+          solution: ['a4a5'],
+          alternatives: ['a1a2', 'a1b2', 'a1b1'],
+          prompt: 'Brancas jogam e vencem. O peão chega antes do rei?',
+          explanation: 'a5! O rei preto está fora do quadrado e não alcança o peão. (Aqui até um lance de rei vence, pois o rei preto está muito longe — mas o avanço do peão é o mais direto.)',
+        },
+        {
+          type: 'quiz',
+          question: 'Peão branco em b2, rei branco em g1, rei preto em f7. Brancas jogam. O peão promove sozinho?',
+          fen: '8/5k2/8/8/8/8/1P6/6K1 w - - 0 1',
+          options: ['Sim', 'Não: o rei preto entra no quadrado e alcança o peão', 'Depende da cor das casas', 'Só se for xeque'],
+          answer: 1,
+          explanation: 'Contando a partir de b3 (o peão pode andar duas casas), o quadrado vai até f8: o rei preto em f7 já está dentro.',
+        },
+      ],
+    },
+    {
+      id: 'm10-l2',
+      title: 'A oposição',
+      summary: 'Quem tem a oposição decide finais de rei e peão.',
+      steps: [
+        {
+          type: 'diagram',
+          title: 'O que é oposição',
+          fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1',
+          arrows: [['e3', 'e5', 'blue']],
+          body:
+            'Dois reis frente a frente com **uma casa entre eles** estão em **oposição**. Quem **não** precisa jogar "tem a oposição": o outro rei é obrigado a ceder caminho.\n\nNesta posição, se as **brancas** jogam, o rei branco tem de se afastar e as pretas seguram o **empate**. Se as **pretas** jogam, o rei preto cede passagem e as **brancas vencem**. A mesma posição, resultados opostos!',
+        },
+        {
+          type: 'exercise',
+          title: 'O rei vai à frente',
+          fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',
+          solution: ['e1d2'],
+          alternatives: ['e1f2'],
+          prompt: 'Rei e peão contra rei. Brancas jogam e vencem — qual é o lance correto?',
+          hint: 'O rei deve caminhar à frente do peão, não ficar atrás dele.',
+          explanation: 'Rd2! (ou Rf2) — o rei sai na frente rumo às casas-chave (d4, e4, f4). Já Rd1? ou empurrar o peão cedo empatam.',
+        },
+        {
+          type: 'exercise',
+          title: 'Rei na 6ª fileira',
+          fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',
+          solution: ['e6d6'],
+          alternatives: ['e6f6'],
+          prompt: 'Brancas jogam e vencem.',
+          explanation: 'Rd6! (ou Rf6). Com o rei na 6ª fileira à frente do peão, a vitória é garantida: o peão avança com o rei protegendo as casas de promoção. Rd5? deixaria o rei preto voltar à oposição.',
+        },
+        {
+          type: 'diagram',
+          title: 'O rei atrás do peão não ajuda',
+          fen: '4k3/8/8/4P3/4K3/8/8/8 w - - 0 1',
+          body: 'Aqui o rei branco está **atrás** do peão e o rei preto ocupa a casa de promoção. Com defesa correta, é **empate**. Regra de ouro: **o rei vai na frente, o peão vem depois**.',
+        },
+      ],
+    },
+    {
+      id: 'm10-l3',
+      title: 'Casas-chave e rei ativo',
+      summary: 'Ocupe as casas que garantem a promoção.',
+      steps: [
+        {
+          type: 'text',
+          title: 'Casas-chave',
+          body:
+            'Para um peão que ainda não passou da metade do tabuleiro, as **casas-chave** são as **três casas duas fileiras à frente dele** (para um peão em e4: d6, e6 e f6). Se o rei atacante ocupa uma casa-chave, ele vence — não importa de quem é a vez.\n\nPara o peão da torre (coluna a ou h), a regra não vale: se o rei defensor chega ao canto, é empate.\n\nNos finais, o **rei é uma peça de ataque**: centralize-o, use-o para escoltar peões e atacar os peões adversários. Um peão passado **afastado** (longe dos reis) desvia o rei inimigo e costuma decidir a partida.',
+        },
+        {
+          type: 'quiz',
+          question: 'Peão branco em e4. Quais são suas casas-chave?',
+          options: ['d6, e6, f6', 'd5, e5, f5', 'e8 apenas', 'd3, e3, f3'],
+          answer: 0,
+          explanation: 'Duas fileiras à frente do peão, nas colunas d, e e f.',
+        },
+        {
+          type: 'quiz',
+          question: 'Rei e peão da torre (coluna h) contra rei que chegou a h8. Resultado com defesa correta?',
+          options: ['Vitória', 'Empate', 'Derrota de quem tem o peão', 'Depende de quem joga'],
+          answer: 1,
+          explanation: 'O rei defensor no canto não pode ser expulso: empate.',
+        },
+      ],
+    },
+  ],
+  exam: {
+    theory: {
+      count: 10,
+      passPct: 80,
+      questions: [
+        { id: 'q1', text: 'Para que serve a regra do quadrado?', options: ['Saber se o rei alcança um peão passado sem ajuda', 'Calcular a oposição', 'Contar material', 'Rocar'], answer: 0, explanation: 'Se o rei entra no quadrado, alcança o peão.' },
+        { id: 'q2', text: 'O que é oposição?', options: ['Reis frente a frente com uma casa entre eles', 'Reis em cantos opostos', 'Torres na mesma coluna', 'Dois peões bloqueados'], answer: 0, explanation: 'Quem não está obrigado a jogar "tem a oposição".' },
+        { id: 'q3', text: 'Em finais de rei e peão, onde o rei atacante deve ficar?', options: ['À frente do peão', 'Atrás do peão', 'Longe do peão', 'No canto'], answer: 0, explanation: 'O rei abre caminho para o peão.' },
+        { id: 'q4', text: 'Peão branco em d4: quais são as casas-chave?', options: ['c6, d6, e6', 'c5, d5, e5', 'd8', 'c3, d3, e3'], answer: 0, explanation: 'Duas fileiras à frente.' },
+        { id: 'q5', text: 'Rei e peão da torre contra rei no canto de promoção:', options: ['Empate', 'Vitória sempre', 'Vitória se for peão a', 'Derrota'], answer: 0, explanation: 'O rei defensor não sai do canto.' },
+        { id: 'q6', text: 'Com o rei atacante na 6ª fileira à frente do seu peão (não de torre):', options: ['Vence independentemente de quem joga', 'É empate', 'Depende da oposição', 'Perde'], answer: 0, explanation: 'Posição ganha clássica.' },
+        { id: 'q7', text: 'O que é um peão passado?', options: ['Um peão sem peões adversários à frente ou nas colunas vizinhas', 'Um peão já promovido', 'Um peão dobrado', 'Um peão que capturou en passant'], answer: 0, explanation: 'Nada pode bloqueá-lo por peões.' },
+        { id: 'q8', text: 'Por que o peão passado afastado é forte?', options: ['Desvia o rei adversário para longe da ação', 'Porque vale 3 pontos', 'Porque não pode ser capturado', 'Não é forte'], answer: 0, explanation: 'Enquanto o rei inimigo corre atrás dele, o seu rei ataca do outro lado.' },
+        { id: 'q9', text: 'Na regra do quadrado, um peão na casa inicial (2ª fileira) deve ser contado:', options: ['Como se estivesse na 3ª fileira, por causa do avanço duplo', 'Normalmente', 'Como se estivesse na 4ª', 'Não se aplica'], answer: 0, explanation: 'O avanço duplo ganha um tempo.' },
+        { id: 'q10', text: 'Nos finais, o rei deve ser:', options: ['Ativo e centralizado', 'Escondido no canto', 'Sempre atrás dos peões', 'Trocado'], answer: 0, explanation: 'No final, o rei é uma peça forte.' },
+        { id: 'q11', text: 'Reis em e3 e e5, peão branco em e2. Se as pretas jogam, o resultado é:', fen: '8/8/8/4k3/8/4K3/4P3/8 b - - 0 1', options: ['Vitória das brancas', 'Empate', 'Vitória das pretas', 'Afogamento imediato'], answer: 0, explanation: 'As pretas precisam ceder a oposição.' },
+        { id: 'q12', text: 'Mesma posição (reis e3/e5, peão e2), mas as brancas jogam:', fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1', options: ['Empate com defesa correta', 'Vitória das brancas', 'Vitória das pretas', 'Mate em 3'], answer: 0, explanation: 'Agora são as pretas que têm a oposição.' },
+      ],
+    },
+    practical: [
+      {
+        id: 'p1',
+        type: 'game',
+        title: 'Escolte o peão',
+        description: 'Rei e peão contra rei, com o adversário defendendo com perfeição. Promova o peão (com a nova dama em segurança) em até 20 lances.',
+        fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',
+        userColor: 'w',
+        botElo: 2600,
+        goal: 'promote',
+        maxMoves: 20,
+      },
+      {
+        id: 'p2',
+        type: 'game',
+        title: 'Defesa pela oposição',
+        description: 'Agora você defende com as pretas contra um adversário forte. Resista 25 lances mantendo a posição empatada.',
+        fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1',
+        userColor: 'b',
+        botElo: 2600,
+        goal: 'survive',
+        maxMoves: 25,
+      },
+    ],
+  },
+  puzzleThemes: ['pawnEndgame'],
+};

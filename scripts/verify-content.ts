@@ -186,7 +186,7 @@ async function main() {
     for (const c of m.exam.practical) {
       if (c.type === 'game' && c.fen) checkFen(`${m.id}/${c.id}`, c.fen);
       if (c.type === 'puzzles') {
-        if (c.required > c.puzzles.length) err(`${m.id}/${c.id}`, 'required > puzzles');
+        if (c.required > c.puzzles.length + (c.bank?.count ?? 0)) err(`${m.id}/${c.id}`, 'required > puzzles');
         for (const [k, pz] of c.puzzles.entries()) await checkExercise(eng, `${m.id}/${c.id}#${k}`, pz);
       }
     }

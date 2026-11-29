@@ -1,0 +1,177 @@
+import type { Module } from '../types';
+
+export const m08: Module = {
+  id: 'm08',
+  level: 'intermediario',
+  order: 8,
+  title: 'Táticas II',
+  subtitle: 'Descobertos, xeque duplo, desvio, sobrecarga e eliminação do defensor',
+  icon: '⚡',
+  eloStart: 1100,
+  eloEnd: 1200,
+  lessons: [
+    {
+      id: 'm08-l1',
+      title: 'Ataque descoberto e xeque duplo',
+      summary: 'Uma peça sai do caminho e revela o ataque de outra.',
+      steps: [
+        {
+          type: 'text',
+          title: 'O ataque descoberto',
+          body:
+            'Num **ataque descoberto**, uma peça se move e **abre a linha** de outra peça (bispo, torre ou dama) que estava atrás dela. Assim surgem **duas ameaças de uma vez**: a da peça que se moveu e a da peça revelada.\n\nQuando a peça revelada dá xeque, temos um **xeque descoberto** — e a peça que se moveu pode ir para onde quiser, até capturar a dama!\n\nSe as duas peças dão xeque ao mesmo tempo, é um **xeque duplo**: a única defesa é **mover o rei**.',
+        },
+        {
+          type: 'exercise',
+          title: 'Xeque descoberto',
+          fen: '4q1k1/5ppp/8/8/4B3/8/5PPP/4R1K1 w - - 0 1',
+          solution: ['e4h7'],
+          prompt: 'Brancas jogam e ganham a dama.',
+          hint: 'O bispo está bloqueando a torre na coluna e.',
+          explanation: 'Bxh7+! O bispo dá xeque e revela o ataque da torre à dama. Depois de Rxh7, Txe8.',
+        },
+        {
+          type: 'line',
+          title: 'A armadilha da Defesa Petrov',
+          moves: ['e4', 'e5', 'Nf3', 'Nf6', 'Nxe5', 'Nxe4', 'Qe2', 'Nf6', 'Nc6+'],
+          comments: {
+            5: '3...Cxe4? Copiar o adversário é perigoso.',
+            6: 'De2! ataca o cavalo e4 e se alinha com o rei preto na coluna e.',
+            7: '4...Cf6?? (era preciso 4...De7).',
+            8: 'Cc6+! Xeque descoberto da dama e2, e o cavalo ataca a dama d8. As pretas perdem a dama.',
+          },
+          body: 'Um erro clássico: o cavalo branco em e5 está "carregado" com um xeque descoberto.',
+        },
+        {
+          type: 'exercise',
+          title: 'O xeque duplo de Réti',
+          fen: 'rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9',
+          solution: ['d3d8', 'e8d8', 'd2g5', 'd8c7', 'g5d8'],
+          prompt: 'Réti x Tartakower, 1910. Brancas jogam e dão mate em 3!',
+          hint: 'Uma dama sacrificada pode abrir caminho para um xeque duplo.',
+          explanation: 'Dd8+!! Rxd8 Bg5++ (xeque duplo do bispo e da torre d1). Se Re8, Td8#; se Rc7, Bd8#.',
+        },
+      ],
+    },
+    {
+      id: 'm08-l2',
+      title: 'Desvio, atração e sobrecarga',
+      summary: 'Tire o defensor do lugar ou dê a ele tarefas demais.',
+      steps: [
+        {
+          type: 'text',
+          title: 'Defensores com problemas',
+          body:
+            '- **Desvio**: forçar um defensor a sair da casa ou linha que ele protege (geralmente com uma captura ou xeque que ele é obrigado a responder).\n- **Atração** (ou chamariz): forçar uma peça adversária — muitas vezes o rei — a ir para uma casa ruim, onde sofre um garfo ou mate.\n- **Sobrecarga**: um defensor que protege **duas coisas** ao mesmo tempo não consegue cumprir as duas tarefas.\n\nPergunta-chave: **"Quem defende o quê?"**',
+        },
+        {
+          type: 'exercise',
+          title: 'Sobrecarga da dama',
+          fen: '3qr1k1/5ppp/8/3n4/8/1Q5P/5PP1/2B1R1K1 w - - 0 1',
+          solution: ['e1e8', 'd8e8', 'b3d5'],
+          prompt: 'A dama preta defende a torre e8 e o cavalo d5. Explore isso!',
+          explanation: 'Txe8+! Dxe8 e agora a dama não defende mais o cavalo: Dxd5, ganhando uma peça.',
+        },
+        {
+          type: 'line',
+          title: 'A Partida da Ópera (Morphy, 1858)',
+          moves: ['e4', 'e5', 'Nf3', 'd6', 'd4', 'Bg4', 'dxe5', 'Bxf3', 'Qxf3', 'dxe5', 'Bc4', 'Nf6', 'Qb3', 'Qe7', 'Nc3', 'c6', 'Bg5', 'b5', 'Nxb5', 'cxb5', 'Bxb5+', 'Nbd7', 'O-O-O', 'Rd8', 'Rxd7', 'Rxd7', 'Rd1', 'Qe6', 'Bxd7+', 'Nxd7', 'Qb8+', 'Nxb8', 'Rd8#'],
+          comments: {
+            12: 'Db3: ataque duplo em f7 e b7.',
+            16: 'Morphy desenvolve com ganho de tempo e prende o cavalo f6.',
+            18: 'Cxb5! Sacrifício para abrir linhas contra o rei no centro.',
+            22: 'Roque grande: a torre entra na coluna d com força.',
+            24: 'Txd7! Elimina um defensor.',
+            30: 'Db8+!! Atração/desvio: o cavalo é forçado a deixar a defesa de d8.',
+            32: 'Td8#. Uma das partidas mais famosas da história: desenvolvimento rápido, linhas abertas e uma combinação final.',
+          },
+          body: 'Paul Morphy mostra todos os temas táticos juntos: cravada, desvio e mate na última fileira.',
+        },
+        {
+          type: 'exercise',
+          title: 'O final da Ópera',
+          fen: '4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16',
+          solution: ['b3b8', 'd7b8', 'd1d8'],
+          prompt: 'Brancas jogam e dão mate em 2.',
+          explanation: 'Db8+!! Cxb8 Td8#. O cavalo foi desviado da defesa da casa d8.',
+        },
+      ],
+    },
+    {
+      id: 'm08-l3',
+      title: 'Eliminação do defensor',
+      summary: 'Capture (ou neutralize) a peça que segura a posição.',
+      steps: [
+        {
+          type: 'text',
+          title: 'Remova o guarda',
+          body:
+            'Se uma peça adversária é a **única defensora** de uma casa importante (ou de outra peça), capture-a — mesmo que isso custe material — e a defesa desmorona.\n\nExemplo típico: o cavalo em f6 defende h7 contra o mate. Trocar ou destruir esse cavalo abre caminho para **Dxh7#**.',
+        },
+        {
+          type: 'exercise',
+          title: 'Elimine o defensor de h7',
+          fen: '5rk1/5ppp/5n2/6BQ/8/3B4/5PPP/6K1 w - - 0 1',
+          solution: ['g5f6'],
+          prompt: 'O cavalo f6 ataca sua dama e defende h7. Encontre o lance mais forte.',
+          hint: 'Dama e bispo d3 já miram h7. Quem atrapalha?',
+          explanation: 'Bxf6! Elimina o defensor de h7. Se gxf6 ou Dxf6, Dxh7#. As pretas precisam entregar muito material para evitar o mate.',
+        },
+        {
+          type: 'quiz',
+          question: 'O que caracteriza uma peça "sobrecarregada"?',
+          options: ['Ela tem duas tarefas defensivas e não consegue cumprir ambas', 'Ela está cravada', 'Ela foi promovida', 'Ela está no centro'],
+          answer: 0,
+          explanation: 'Atacando uma das tarefas, a outra fica desprotegida.',
+        },
+      ],
+    },
+  ],
+  exam: {
+    theory: {
+      count: 10,
+      passPct: 80,
+      questions: [
+        { id: 'q1', text: 'O que é um ataque descoberto?', options: ['Uma peça se move e revela o ataque de outra que estava atrás', 'Um ataque com o rei', 'Uma captura en passant', 'Um ataque a peça cravada'], answer: 0, explanation: 'Duas ameaças com um lance.' },
+        { id: 'q2', text: 'Qual a única defesa contra um xeque duplo?', options: ['Capturar uma das peças', 'Bloquear', 'Mover o rei', 'Rocar'], answer: 2, explanation: 'Não dá para capturar ou bloquear dois atacantes de uma vez.' },
+        { id: 'q3', text: 'Num xeque descoberto, a peça que se move:', options: ['Precisa dar xeque também', 'Pode ir a qualquer casa, até capturar algo valioso', 'Não pode capturar', 'Precisa ser um cavalo'], answer: 1, explanation: 'O xeque vem da peça de trás; a da frente fica livre.' },
+        { id: 'q4', text: 'O que é desvio?', options: ['Forçar um defensor a abandonar sua tarefa', 'Mover o rei para o lado', 'Trocar torres', 'Avançar peões'], answer: 0, explanation: 'O defensor é desviado.' },
+        { id: 'q5', text: 'O que é sobrecarga?', options: ['Um defensor com tarefas demais', 'Ter peças demais', 'Dois peões dobrados', 'Um rei sem casas'], answer: 0, explanation: 'Ele não consegue defender tudo.' },
+        { id: 'q6', text: 'Na Partida da Ópera, Morphy terminou com:', options: ['Db8+!! Cxb8 Td8#', 'Dxf7#', 'Cf7#', 'Ta8#'], answer: 0, explanation: 'Desvio do cavalo e mate na última fileira.' },
+        { id: 'q7', text: '"Eliminação do defensor" significa:', options: ['Capturar a peça que protege um ponto ou peça importante', 'Trocar a dama', 'Promover um peão', 'Afogar'], answer: 0, explanation: 'Sem o guarda, o alvo cai.' },
+        { id: 'q8', text: 'Atração (chamariz) é:', options: ['Forçar uma peça adversária a ir para uma casa ruim', 'Atrair o próprio rei para o centro', 'Trocar peças', 'Um tipo de roque'], answer: 0, explanation: 'Muitas vezes o rei é atraído para um garfo ou mate.' },
+        { id: 'q9', text: 'Na armadilha da Petrov (1.e4 e5 2.Cf3 Cf6 3.Cxe5 Cxe4 4.De2 Cf6??), qual o golpe?', options: ['5.Cc6+, xeque descoberto ganhando a dama', '5.Dxe8#', '5.d4', '5.Bc4'], answer: 0, explanation: 'O cavalo sai com descoberto e ataca d8.' },
+        { id: 'q10', text: 'Antes de calcular uma tática, uma boa pergunta é:', options: ['"Quem defende o quê?"', '"Qual peça é mais bonita?"', '"Quantos lances faltam?"', '"Posso rocar?"'], answer: 0, explanation: 'Mapear defensores revela sobrecargas e desvios.' },
+        { id: 'q11', text: 'Um xeque duplo pode ser bloqueado?', options: ['Não', 'Sim, sempre', 'Só com peão', 'Só se um dos atacantes for cavalo'], answer: 0, explanation: 'Seriam necessários dois bloqueios.' },
+        { id: 'q12', text: 'Qual peça NÃO pode ser a "peça revelada" num ataque descoberto?', options: ['Cavalo', 'Bispo', 'Torre', 'Dama'], answer: 0, explanation: 'Só peças de longo alcance atacam através da linha aberta.' },
+      ],
+    },
+    practical: [
+      {
+        id: 'p1',
+        type: 'puzzles',
+        title: 'Combinações',
+        description: 'Descobertos, desvios e sobrecargas. Acerte 5 de 7.',
+        required: 5,
+        puzzles: [
+          { fen: '4q1k1/5ppp/8/8/4B3/8/5PPP/4R1K1 w - - 0 1', solution: ['e4h7'] },
+          { fen: 'rnbqkb1r/pppp1ppp/5n2/4N3/8/8/PPPPQPPP/RNB1KB1R w KQkq - 2 5', solution: ['e5c6'] },
+          { fen: 'rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9', solution: ['d3d8', 'e8d8', 'd2g5', 'd8c7', 'g5d8'] },
+          { fen: '3qr1k1/5ppp/8/3n4/8/1Q5P/5PP1/2B1R1K1 w - - 0 1', solution: ['e1e8', 'd8e8', 'b3d5'] },
+          { fen: '5rk1/5ppp/5n2/6BQ/8/3B4/5PPP/6K1 w - - 0 1', solution: ['g5f6'] },
+        ],
+        bank: { themes: ['discoveredAttack', 'doubleCheck', 'sacrifice'], count: 2, ratingRange: [800, 1700] },
+      },
+      {
+        id: 'p2',
+        type: 'game',
+        title: 'Duelo tático',
+        description: 'Vença um adversário de ELO 1150.',
+        userColor: 'random',
+        botElo: 1150,
+        goal: 'win',
+      },
+    ],
+  },
+  puzzleThemes: ['discoveredAttack', 'doubleCheck'],
+};
