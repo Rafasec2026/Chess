@@ -197,14 +197,14 @@ export default function AnalysisPage() {
                   <div className="small muted">Você</div>
                   <div className="perf-acc">{me.accuracy}%</div>
                   <div className="small">precisão</div>
-                  <div className="perf-elo" style={{ color: titleFor(me.estElo).color }}>~{me.estElo}</div>
+                  <div className="perf-elo" style={{ color: titleFor(me.estElo).color }}>{me.estElo ? `~${me.estElo}` : '—'}</div>
                   <div className="small">ELO estimado na partida</div>
                 </div>
                 <div className="perf-col">
                   <div className="small muted">{game.botName}</div>
                   <div className="perf-acc">{opp.accuracy}%</div>
                   <div className="small">precisão</div>
-                  <div className="perf-elo">~{opp.estElo}</div>
+                  <div className="perf-elo">{opp.estElo ? `~${opp.estElo}` : '—'}</div>
                   <div className="small">ELO estimado</div>
                 </div>
               </div>

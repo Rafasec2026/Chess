@@ -412,6 +412,8 @@ export default function GameScreen({ config, onFinished, onRestart }: { config: 
               <div className="elo-change">
                 ELO: {end.record.eloBefore} → <b>{end.record.eloAfter}</b> ({end.record.eloAfter - end.record.eloBefore >= 0 ? '+' : ''}
                 {end.record.eloAfter - end.record.eloBefore})
+                {end.record.eloAfter === end.record.eloBefore && end.userScore < 1 && <div className="small muted">Seu ELO está no piso certificado pela última prova aprovada.</div>}
+                {end.record.eloAfter === end.record.eloBefore && end.userScore === 1 && <div className="small muted">Você está no teto do módulo atual: passe na prova para continuar subindo.</div>}
               </div>
             )}
             <div className="row gap wrap mt">
