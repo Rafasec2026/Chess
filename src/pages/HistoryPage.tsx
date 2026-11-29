@@ -31,7 +31,7 @@ export default function HistoryPage() {
                 {g.eloAfter !== undefined && g.eloBefore !== undefined && (
                   <div className={`small ${g.eloAfter >= g.eloBefore ? 'pos' : 'neg'}`}>ELO {g.eloBefore} → {g.eloAfter}</div>
                 )}
-                {me && <div className="small">Precisão {me.accuracy}% · desempenho estimado <b>~{me.estElo}</b></div>}
+                {me && <div className="small">Precisão {me.accuracy}%{me.reliable ? <> · desempenho estimado <b>~{me.estElo}</b></> : ' · partida curta demais para estimar o ELO'}</div>}
               </div>
               <div className="gr-actions">
                 {g.moves.length > 0 && <Link className="btn small primary" to={`/analise/${g.id}`}>{g.analysis ? 'Ver análise' : 'Analisar'}</Link>}
