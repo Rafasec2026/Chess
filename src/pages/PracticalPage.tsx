@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { moduleById } from '../data/curriculum';
 import { useProgress, isModuleUnlocked, moduleExamStatus } from '../store/progress';
 import GameScreen from '../components/GameScreen';
 import ExerciseBoard from '../components/ExerciseBoard';
 import { botForElo } from '../data/bots';
-import type { PuzzleChallenge, GameChallenge } from '../data/types';
+import type { PuzzleChallenge, GameChallenge, Exercise } from '../data/types';
+import { loadPuzzles, type Puzzle } from '../lib/puzzles';
 
 export default function PracticalPage() {
   const { moduleId, challengeId } = useParams();
@@ -52,13 +53,37 @@ function GameChallengeView({ moduleId, c }: { moduleId: string; c: GameChallenge
   );
 }
 
+function samplePuzzles(c: PuzzleChallenge, all: Puzzle[] | null): Exercise[] {
+  const fixed = [...c.puzzles];
+  if (!c.bank || !all) return fixed;
+  const [lo, hi] = c.bank.ratingRange;
+  let pool = all.filter((p) => p.rating >= lo && p.rating <= hi && p.themes.some((t) => c.bank!.themes.includes(t)));
+  if (pool.length < c.bank.count) pool = all.filter((p) => p.themes.some((t) => c.bank!.themes.includes(t)));
+  const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, c.bank.count);
+  const fromBank: Exercise[] = picked.map((p) => {
+    const mv = p.moves.split(' ');
+    return { fen: p.fen, setupMove: mv[0], solution: mv.slice(1) };
+  });
+  return [...fixed, ...fromBank].sort(() => Math.random() - 0.5);
+}
+
 function PuzzleChallengeView({ moduleId, c }: { moduleId: string; c: PuzzleChallenge }) {
+  const [all, setAll] = useState<Puzzle[] | null>(null);
+  useEffect(() => {
+    if (c.bank) loadPuzzles().then(setAll);
+  }, [c.bank]);
+  if (c.bank && !all) return <div className="card">Carregando posições…</div>;
+  return <PuzzleRun moduleId={moduleId} c={c} all={all} />;
+}
+
+function PuzzleRun({ moduleId, c, all }: { moduleId: string; c: PuzzleChallenge; all: Puzzle[] | null }) {
   const record = useProgress((s) => s.recordPractical);
   const [round, setRound] = useState(0);
+  const puzzles = useMemo(() => samplePuzzles(c, all), [c, all, round]);
   const [i, setI] = useState(0);
   const [results, setResults] = useState<boolean[]>([]);
   const [showResult, setShowResult] = useState(false);
-  const done = showResult && results.length === c.puzzles.length;
+  const done = showResult && results.length === puzzles.length;
   const score = results.filter(Boolean).length;
   const passed = score >= c.required;
   const status = moduleExamStatus(useProgress.getState(), moduleId);
@@ -66,7 +91,7 @@ function PuzzleChallengeView({ moduleId, c }: { moduleId: string; c: PuzzleChall
   const onDone = (ok: boolean) => {
     const r = [...results, ok];
     setResults(r);
-    if (r.length === c.puzzles.length && r.filter(Boolean).length >= c.required) record(moduleId, c.id);
+    if (r.length === puzzles.length && r.filter(Boolean).length >= c.required) record(moduleId, c.id);
   };
 
   if (done)
@@ -74,7 +99,7 @@ function PuzzleChallengeView({ moduleId, c }: { moduleId: string; c: PuzzleChall
       <div className={`card center ${passed ? 'highlight' : ''}`}>
         <div className="big-emoji">{passed ? '🏅' : '🧩'}</div>
         <h2>{passed ? 'Prova prática aprovada!' : 'Não foi dessa vez'}</h2>
-        <p>Você resolveu {score} de {c.puzzles.length} (mínimo {c.required}).</p>
+        <p>Você resolveu {score} de {puzzles.length} (mínimo {c.required}).</p>
         {passed && status.complete && <p className="pos">Módulo concluído! 🎉</p>}
         <div className="row gap wrap center-row">
           <Link className="btn primary" to={`/modulo/${moduleId}`}>Voltar ao módulo</Link>
@@ -83,21 +108,22 @@ function PuzzleChallengeView({ moduleId, c }: { moduleId: string; c: PuzzleChall
       </div>
     );
 
-  const p = c.puzzles[i];
+  const p = puzzles[i];
   return (
     <>
       <h1 className="mt0">🧩 {c.title}</h1>
       <p className="muted">{c.description} Nesta prova não há dicas: um lance errado conta como erro.</p>
       <div className="steps-progress">
-        {c.puzzles.map((_, k) => (
+        {puzzles.map((_, k) => (
           <span key={k} className={`sp ${k < results.length ? (results[k] ? 'done' : 'bad') : k === i ? 'cur' : ''}`} />
         ))}
       </div>
       <div className="card">
-        <div className="small muted">Posição {i + 1} de {c.puzzles.length}</div>
+        <div className="small muted">Posição {i + 1} de {puzzles.length}</div>
         <ExerciseBoard
           id={`${c.id}-${round}-${i}`}
           fen={p.fen}
+          setupMove={p.setupMove}
           solution={p.solution}
           prompt={p.prompt}
           explanation={p.explanation}
@@ -108,7 +134,7 @@ function PuzzleChallengeView({ moduleId, c }: { moduleId: string; c: PuzzleChall
         />
         {results.length > i && (
           <div className="row mt">
-            <button className="btn primary" onClick={() => (i + 1 < c.puzzles.length ? setI(i + 1) : setShowResult(true))}>{i + 1 < c.puzzles.length ? 'Próxima posição ▶' : 'Ver resultado'}</button>
+            <button className="btn primary" onClick={() => (i + 1 < puzzles.length ? setI(i + 1) : setShowResult(true))}>{i + 1 < puzzles.length ? 'Próxima posição ▶' : 'Ver resultado'}</button>
           </div>
         )}
       </div>

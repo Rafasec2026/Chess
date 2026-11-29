@@ -205,7 +205,7 @@ export const m01: Module = {
         {
           type: 'exercise',
           title: 'Qual captura?',
-          fen: '4k3/8/8/3np3/4P3/8/8/4K3 w - - 0 1',
+          fen: '4k3/8/8/3np3/4P3/8/5PP1/4K3 w - - 0 1',
           solution: ['e4d5'],
           prompt: 'Seu peão pode capturar algo valioso. Qual é o lance?',
           explanation: 'exd5: o peão captura o cavalo na diagonal. Note que o peão de e5 bloqueia o avanço, mas não impede a captura.',
@@ -298,7 +298,7 @@ export const m01: Module = {
         description: 'Encontre a melhor captura em cada posição. Acerte 4 de 5.',
         required: 4,
         puzzles: [
-          { fen: '4k3/8/8/3np3/4P3/8/8/4K3 w - - 0 1', solution: ['e4d5'], prompt: 'Capture com o peão.' },
+          { fen: '4k3/8/8/3np3/4P3/8/5PP1/4K3 w - - 0 1', solution: ['e4d5'], prompt: 'Capture com o peão.' },
           { fen: '2k4r/ppp5/8/8/8/8/1B3PPP/6K1 w - - 0 1', solution: ['b2h8'], prompt: 'Ganhe a torre.' },
           { fen: '4k3/3q4/8/4N3/8/8/PPP5/1K6 w - - 0 1', solution: ['e5d7'], prompt: 'Capture a peça mais valiosa.' },
           { fen: '4k3/8/8/n6R/8/8/8/4K3 w - - 0 1', solution: ['h5a5'], prompt: 'Capture o cavalo.' },

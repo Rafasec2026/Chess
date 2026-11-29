@@ -44,6 +44,8 @@ export interface LineStep {
 /** Exercício: encontre o(s) lance(s). A solução usa UCI e alterna aluno/adversário. */
 export interface Exercise {
   fen: string;
+  /** lance do adversário jogado automaticamente antes (formato dos puzzles do banco) */
+  setupMove?: string;
   solution: string[];
   prompt?: string;
   hint?: string;
@@ -122,6 +124,8 @@ export interface PuzzleChallenge {
   title: string;
   description: string;
   puzzles: Exercise[];
+  /** sorteia (também) puzzles do banco verificado pelo Stockfish */
+  bank?: { themes: string[]; count: number; ratingRange: [number, number] };
   required: number;
 }
 

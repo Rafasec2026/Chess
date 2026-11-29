@@ -2,20 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ExerciseBoard from '../components/ExerciseBoard';
 import { useProgress } from '../store/progress';
 import { THEME_FILTERS, THEME_NAMES } from '../data/puzzleThemes';
-
-export interface Puzzle {
-  id: string;
-  fen: string;
-  moves: string; // 1º lance = adversário; depois a solução
-  rating: number;
-  themes: string[];
-}
-
-let bank: Promise<Puzzle[]> | null = null;
-function loadPuzzles() {
-  if (!bank) bank = import('../data/puzzles.json').then((m) => m.default as unknown as Puzzle[]);
-  return bank;
-}
+import { loadPuzzles, type Puzzle } from '../lib/puzzles';
 
 function pick(all: Puzzle[], rating: number, theme: string, done: Record<string, 0 | 1>, avoid?: string): Puzzle | null {
   const pool = all.filter((p) => (theme === 'all' || p.themes.includes(theme)) && p.id !== avoid);

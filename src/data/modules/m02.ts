@@ -1,0 +1,232 @@
+import type { Module } from '../types';
+
+export const m02: Module = {
+  id: 'm02',
+  level: 'iniciante',
+  order: 2,
+  title: 'Xeque e Regras Especiais',
+  subtitle: 'Xeque, roque, promoção e en passant',
+  icon: '♚',
+  eloStart: 500,
+  eloEnd: 600,
+  lessons: [
+    {
+      id: 'm02-l1',
+      title: 'O xeque e como escapar',
+      summary: 'Quando o rei é atacado, existem exatamente três defesas.',
+      steps: [
+        {
+          type: 'diagram',
+          title: 'O que é xeque',
+          fen: '4k3/8/8/8/8/8/4q3/4K3 w - - 0 1',
+          arrows: [['e2', 'e1', 'red']],
+          body:
+            'Quando uma peça ataca o rei adversário, dizemos que o rei está em **xeque**. O jogador em xeque é **obrigado** a sair dele no lance seguinte — nenhum outro lance é permitido.\n\nE uma regra fundamental: você **nunca** pode fazer um lance que deixe o seu próprio rei em xeque.',
+        },
+        {
+          type: 'text',
+          title: 'As três formas de sair do xeque',
+          body:
+            'Lembre-se da sigla **C-B-F**:\n\n- **Capturar** a peça que dá xeque;\n- **Bloquear** (interpor uma peça entre o atacante e o rei) — não funciona contra cavalo nem contra peça colada ao rei;\n- **Fugir** com o rei para uma casa segura.\n\nSe nenhuma das três for possível, é **xeque-mate** e a partida acaba.',
+        },
+        {
+          type: 'exercise',
+          title: 'Capture a atacante',
+          fen: '4k3/8/8/8/8/8/4q3/4K3 w - - 0 1',
+          solution: ['e1e2'],
+          prompt: 'O rei branco está em xeque. Saia do xeque!',
+          hint: 'A dama preta está colada ao seu rei e ninguém a protege.',
+          explanation: 'Rxe2: o próprio rei captura a dama, que estava desprotegida.',
+        },
+        {
+          type: 'exercise',
+          title: 'Bloqueie o xeque',
+          fen: '6k1/5ppp/8/8/2B5/8/5PPP/4r1K1 w - - 0 1',
+          solution: ['c4f1'],
+          prompt: 'A torre preta dá xeque pela 1ª fileira. Qual é a única defesa?',
+          hint: 'O rei não tem para onde fugir. Alguma peça pode se colocar no caminho?',
+          explanation: 'Bf1: o bispo se interpõe. É o único lance legal — repare como os próprios peões prendem o rei. Guarde essa imagem: é o famoso "mate do corredor" que veremos adiante.',
+        },
+        {
+          type: 'exercise',
+          title: 'Fuja para a casa certa',
+          fen: '4r1k1/8/8/8/8/7Q/8/4K3 w - - 0 1',
+          solution: ['e1d1'],
+          alternatives: ['e1f1', 'e1d2', 'e1f2'],
+          prompt: 'Xeque pela coluna e! Saia do xeque sem perder material.',
+          hint: 'Bloquear com a dama seria uma péssima troca.',
+          explanation: 'O rei foge (d1, d2, f1 ou f2). Bloquear com a dama em e3 ou e6 entregaria a dama (9 pontos) pela torre — e sobraria só rei contra rei: empate!',
+        },
+        {
+          type: 'quiz',
+          question: 'Contra o xeque de um cavalo, qual defesa é impossível?',
+          options: ['Capturar o cavalo', 'Fugir com o rei', 'Bloquear o xeque', 'Nenhuma: todas são possíveis'],
+          answer: 2,
+          explanation: 'O cavalo salta sobre as peças, então não há como bloquear seu ataque.',
+        },
+      ],
+    },
+    {
+      id: 'm02-l2',
+      title: 'O roque',
+      summary: 'O único lance em que duas peças se movem de uma vez.',
+      steps: [
+        {
+          type: 'diagram',
+          title: 'Como se faz o roque',
+          fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1',
+          arrows: [['e1', 'g1'], ['h1', 'f1', 'blue'], ['e1', 'c1'], ['a1', 'd1', 'blue']],
+          body:
+            'No **roque**, o rei anda **duas casas** em direção a uma torre e a torre pula para o outro lado do rei.\n\n- **Roque pequeno (O-O)**: rei e1→g1, torre h1→f1.\n- **Roque grande (O-O-O)**: rei e1→c1, torre a1→d1.\n\nO roque protege o rei (longe do centro) e ativa a torre. É um dos lances mais importantes da abertura.',
+        },
+        {
+          type: 'text',
+          title: 'Quando o roque NÃO é permitido',
+          body:
+            '- Se o **rei** já se moveu alguma vez (mesmo que tenha voltado).\n- Se a **torre** daquele lado já se moveu.\n- Se houver **peças entre** o rei e a torre.\n- Se o rei estiver **em xeque**.\n- Se o rei **passar** ou **cair** numa casa atacada.\n\nAtenção: a torre pode estar atacada, e no roque grande a casa b1 pode estar atacada — só importam as casas por onde o **rei** passa.',
+        },
+        {
+          type: 'quiz',
+          question: 'As brancas podem fazer o roque pequeno (O-O) nesta posição?',
+          fen: 'r3k2r/8/8/8/2b5/8/8/R3K2R w KQkq - 0 1',
+          arrows: [['c4', 'f1', 'red']],
+          options: ['Sim', 'Não: o bispo ataca f1, por onde o rei passaria', 'Não: o rei está em xeque', 'Não: a torre está atacada'],
+          answer: 1,
+          explanation: 'O bispo em c4 controla f1. O rei não pode atravessar uma casa atacada. O roque grande, porém, é permitido.',
+        },
+        {
+          type: 'line',
+          title: 'Roque na prática',
+          moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'O-O', 'Nf6'],
+          comments: {
+            4: 'Desenvolvendo o bispo: agora o caminho entre o rei e a torre h1 está livre.',
+            6: 'O-O! O rei vai para g1 e a torre para f1. Rei seguro, torre ativa.',
+          },
+          body: 'Veja como, em poucos lances, as brancas liberam o caminho e fazem o roque.',
+        },
+      ],
+    },
+    {
+      id: 'm02-l3',
+      title: 'Promoção',
+      summary: 'O peão que chega ao fim do tabuleiro vira outra peça.',
+      steps: [
+        {
+          type: 'diagram',
+          title: 'A promoção',
+          fen: '7k/P7/6K1/8/8/8/8/8 w - - 0 1',
+          arrows: [['a7', 'a8']],
+          body:
+            'Quando um peão alcança a **última fileira**, ele é **promovido**: o jogador o troca imediatamente por uma **dama, torre, bispo ou cavalo** da mesma cor (nunca rei ou peão).\n\nQuase sempre escolhemos a **dama**, a peça mais forte. Por isso, peões perto da promoção são muito perigosos!',
+        },
+        {
+          type: 'exercise',
+          title: 'Promova com xeque-mate',
+          fen: '7k/P7/6K1/8/8/8/8/8 w - - 0 1',
+          solution: ['a7a8q'],
+          prompt: 'As brancas jogam e dão mate em 1.',
+          explanation: 'a8=D#! A nova dama ataca o rei pela 8ª fileira e o rei branco tira as casas g7 e h7.',
+        },
+        {
+          type: 'line',
+          title: 'Quando promover a cavalo: a Armadilha de Lasker',
+          moves: ['d4', 'd5', 'c4', 'e5', 'dxe5', 'd4', 'e3', 'Bb4+', 'Bd2', 'dxe3', 'Bxb4', 'exf2+', 'Ke2', 'fxg1=N+'],
+          comments: {
+            3: 'O Contragambito Albin: as pretas sacrificam um peão.',
+            9: 'As pretas atacam f2...',
+            11: 'exf2+! O peão avança com xeque e ameaça promover em g1.',
+            12: 'Se 13.Rxf2?? Dxd1 ganha a dama branca. O rei foi para e2.',
+            13: 'fxg1=C+!! A promoção a CAVALO vem com xeque. Se fosse dama, as brancas responderiam Dxd8+ capturando a dama preta com xeque. Agora as pretas ganham material.',
+          },
+          body: 'Às vezes promover a outra peça ("subpromoção") é melhor que a dama: para dar xeque de cavalo ou evitar um afogamento.',
+        },
+      ],
+    },
+    {
+      id: 'm02-l4',
+      title: 'En passant',
+      summary: 'A captura "de passagem" do peão.',
+      steps: [
+        {
+          type: 'diagram',
+          title: 'A captura en passant',
+          fen: '7k/8/8/3pP3/8/8/8/4K3 w - d6 0 2',
+          arrows: [['d7', 'd5', 'blue'], ['e5', 'd6', 'red']],
+          highlights: ['d6'],
+          body:
+            'Se um peão avança **duas casas** e para **ao lado** de um peão adversário, este pode capturá-lo **como se ele tivesse andado só uma casa**. Isso se chama **en passant** ("de passagem").\n\nRegras:\n- Só peão captura peão en passant.\n- O peão capturador precisa estar na 5ª fileira (brancas) ou 4ª (pretas).\n- A captura tem que ser feita **imediatamente**, no lance seguinte. Depois, o direito se perde.',
+        },
+        {
+          type: 'exercise',
+          title: 'Capture en passant',
+          fen: '7k/8/8/3pP3/8/8/8/4K3 w - d6 0 2',
+          solution: ['e5d6'],
+          prompt: 'As pretas acabaram de jogar ...d7-d5. Capture en passant e garanta a promoção!',
+          explanation: 'exd6 e.p.! O peão branco vai para d6 e o peão preto sai do tabuleiro. O rei preto está longe demais para impedir a promoção.',
+        },
+        {
+          type: 'quiz',
+          question: 'O peão preto avançou de d7 para d5 há DOIS lances. O peão branco em e5 ainda pode capturá-lo en passant?',
+          options: ['Sim, a qualquer momento', 'Não: o en passant só vale no lance imediatamente seguinte', 'Só se for xeque', 'Só se o rei estiver em e1'],
+          answer: 1,
+          explanation: 'O direito de capturar en passant dura apenas um lance.',
+        },
+      ],
+    },
+  ],
+  exam: {
+    theory: {
+      count: 10,
+      passPct: 80,
+      questions: [
+        { id: 'q1', text: 'Quais são as três formas de sair de um xeque?', options: ['Capturar, bloquear ou fugir com o rei', 'Rocar, capturar ou fugir', 'Promover, bloquear ou fugir', 'Só fugindo com o rei'], answer: 0, explanation: 'C-B-F: capturar, bloquear, fugir.' },
+        { id: 'q2', text: 'É permitido fazer um lance que deixe seu próprio rei em xeque?', options: ['Sim, se capturar uma peça', 'Nunca', 'Só no final', 'Sim, se for roque'], answer: 1, explanation: 'Lances que deixam o próprio rei em xeque são ilegais.' },
+        { id: 'q3', text: 'No roque pequeno das brancas, onde terminam rei e torre?', options: ['Rei g1, torre f1', 'Rei f1, torre g1', 'Rei c1, torre d1', 'Rei h1, torre g1'], answer: 0, explanation: 'O rei anda duas casas (e1→g1) e a torre pula para f1.' },
+        { id: 'q4', text: 'Posso rocar para sair de um xeque?', options: ['Sim', 'Não', 'Só o roque grande', 'Só se a torre não tiver se movido'], answer: 1, explanation: 'O roque é proibido quando o rei está em xeque.' },
+        { id: 'q5', text: 'O rei moveu-se de e1 para e2 e voltou para e1. Ele pode rocar depois?', options: ['Sim, voltou à casa original', 'Não, o rei já se moveu', 'Só o roque grande', 'Sim, se a torre não se moveu'], answer: 1, explanation: 'Basta o rei ter se movido uma vez para perder o direito ao roque.' },
+        { id: 'q6', text: 'Se a torre de h1 está sendo atacada, o roque pequeno é permitido?', options: ['Sim — só importam as casas do rei', 'Não', 'Só se o adversário permitir', 'Só no lance 1'], answer: 0, explanation: 'O que não pode estar atacado é o rei e as casas por onde ele passa e cai.' },
+        { id: 'q7', text: 'Em que peças um peão pode ser promovido?', options: ['Só em dama', 'Dama, torre, bispo ou cavalo', 'Qualquer peça, inclusive rei', 'Só em uma peça que já foi capturada'], answer: 1, explanation: 'Qualquer peça exceto rei e peão — e pode haver duas ou mais damas!' },
+        { id: 'q8', text: 'Por que às vezes promovemos a cavalo?', options: ['Porque o cavalo vale mais', 'Para dar um xeque ou garfo que a dama não daria, ou evitar afogamento', 'É obrigatório no final', 'Nunca é bom'], answer: 1, explanation: 'A "subpromoção" é útil em situações táticas específicas.' },
+        { id: 'q9', text: 'O que é "en passant"?', options: ['Um tipo de roque', 'A captura de um peão que avançou duas casas, como se tivesse andado uma', 'A promoção a cavalo', 'Um empate'], answer: 1, explanation: 'Captura "de passagem", válida só no lance seguinte ao avanço duplo.' },
+        { id: 'q10', text: 'Quais peças podem capturar en passant?', options: ['Qualquer peça', 'Apenas peões', 'Apenas o rei', 'Peões e cavalos'], answer: 1, explanation: 'Só um peão captura outro peão en passant.' },
+        { id: 'q11', text: 'Qual é a notação do roque grande?', options: ['O-O', 'O-O-O', 'R-T', '0-1'], answer: 1, explanation: 'O-O é o roque pequeno; O-O-O é o roque grande.' },
+        { id: 'q12', text: 'É possível bloquear o xeque de um cavalo?', options: ['Sim, com um peão', 'Sim, com qualquer peça', 'Não', 'Só com a dama'], answer: 2, explanation: 'O cavalo pula; seu xeque só se resolve capturando-o ou fugindo.' },
+        { id: 'q13', text: 'No roque grande das brancas, para onde vai a torre de a1?', options: ['b1', 'c1', 'd1', 'e1'], answer: 2, explanation: 'Rei e1→c1 e torre a1→d1.' },
+        {
+          id: 'q14',
+          text: 'As pretas podem fazer o roque grande (O-O-O) aqui?',
+          fen: 'r3k2r/8/8/8/8/8/8/R2RK3 b q - 0 1',
+          options: ['Sim', 'Não: a torre branca em d1 ataca d8, por onde o rei passaria', 'Não: o rei está em xeque', 'Não: b8 está ocupada'],
+          answer: 1,
+          explanation: 'O rei preto passaria por d8, que está atacada pela torre de d1.',
+        },
+      ],
+    },
+    practical: [
+      {
+        id: 'p1',
+        type: 'puzzles',
+        title: 'Regras na prática',
+        description: 'Saia do xeque, promova e capture en passant. Acerte 4 de 5.',
+        required: 4,
+        puzzles: [
+          { fen: '4k3/8/8/8/8/8/4q3/4K3 w - - 0 1', solution: ['e1e2'], prompt: 'Saia do xeque.' },
+          { fen: '6k1/5ppp/8/8/2B5/8/5PPP/4r1K1 w - - 0 1', solution: ['c4f1'], prompt: 'Saia do xeque.' },
+          { fen: '7k/P7/6K1/8/8/8/8/8 w - - 0 1', solution: ['a7a8q'], prompt: 'Mate em 1.' },
+          { fen: '7k/8/8/3pP3/8/8/8/4K3 w - d6 0 2', solution: ['e5d6'], prompt: 'Garanta a promoção.' },
+          { fen: '4r1k1/8/8/8/8/7Q/8/4K3 w - - 0 1', solution: ['e1d1'], alternatives: ['e1f1', 'e1d2', 'e1f2'], prompt: 'Saia do xeque sem perder material.' },
+        ],
+      },
+      {
+        id: 'p2',
+        type: 'game',
+        title: 'Corrida à promoção',
+        description: 'Partida completa contra um iniciante. Objetivo: promover um peão (ou dar mate) em até 60 lances.',
+        userColor: 'w',
+        botElo: 450,
+        goal: 'promote',
+        maxMoves: 60,
+      },
+    ],
+  },
+};
