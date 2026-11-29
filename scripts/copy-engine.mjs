@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'node_modules', 'stockfish', 'bin');
 const dest = join(root, 'public', 'engine');
-const files = ['stockfish-18-lite-single.js', 'stockfish-18-lite-single.wasm'];
+// lite-single (WASM) é o motor principal; asm.js é a reserva para ambientes que bloqueiam WebAssembly.
+const files = ['stockfish-18-lite-single.js', 'stockfish-18-lite-single.wasm', 'stockfish-18-asm.js'];
 
 if (!existsSync(src)) {
   console.warn('[copy-engine] node_modules/stockfish não encontrado — pulei a cópia.');

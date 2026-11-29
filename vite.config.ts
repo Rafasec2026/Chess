@@ -3,16 +3,19 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // base relativo: funciona no GitHub Pages (subpasta) e em qualquer servidor estático.
+const artifact = process.env.VITE_TARGET === 'artifact';
+
 export default defineConfig({
   base: './',
   plugins: [
     react(),
-    VitePWA({
+    !artifact && VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       workbox: {
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,json,woff2}'],
+        globIgnores: ['**/stockfish-18-asm.js'],
       },
       manifest: {
         name: 'Escola de Xadrez — do 400 ao 3000',

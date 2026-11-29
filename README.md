@@ -31,6 +31,11 @@ Funciona inteiramente no navegador (computador ou celular), inclusive offline de
 
 Cada posição é avaliada pelo Stockfish 18 (WASM). A avaliação em centipeões vira **probabilidade de vitória** (curva logística pública usada pelo Lichess) e a classificação vem da **perda de pontos esperados** do lance: excelente ≤ 2%, bom ≤ 5%, imprecisão ≤ 10%, erro ≤ 20%, erro grave > 20%. A precisão por lance usa a fórmula do Lichess, e o **ELO estimado** combina a precisão com a perda média em centipeões (ACPL). É uma estimativa — partidas curtas são pouco confiáveis.
 
+## Abrir o app
+
+- **Link no claude.ai (Artifact):** https://claude.ai/artifact/4p556NJB9oLZXuNpxuLnAJ — privado, só você abre. Nessa versão o progresso fica salvo na sua conta e acompanha você entre aparelhos. Para atualizá-lo depois de mudanças: `node scripts/build-artifact.mjs <pasta>` e republicar.
+- **GitHub Pages:** veja abaixo.
+
 ## Rodando localmente
 
 ```bash

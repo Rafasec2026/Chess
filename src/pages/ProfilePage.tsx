@@ -3,6 +3,7 @@ import { useProgress } from '../store/progress';
 import { TITLES, titleFor } from '../lib/elo';
 import { MODULES } from '../data/curriculum';
 import { BOARD_THEMES } from '../components/Board';
+import { saveFile, useCloud } from '../lib/cloud';
 
 export default function ProfilePage() {
   const s = useProgress();
@@ -10,20 +11,17 @@ export default function ProfilePage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const t = titleFor(s.elo);
+  const cloud = useCloud((c) => c.status);
 
-  const exportData = () => {
+  const exportData = async () => {
     const st = useProgress.getState();
     const data = {
       elo: st.elo, peakElo: st.peakElo, eloHistory: st.eloHistory, ratedGames: st.ratedGames, lessonsDone: st.lessonsDone,
       theoryResults: st.theoryResults, practicalPassed: st.practicalPassed, passedModules: st.passedModules, games: st.games,
       botRecords: st.botRecords, puzzle: st.puzzle, settings: st.settings,
     };
-    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `xadrez-progresso-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const ok = await saveFile(`xadrez-progresso-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data));
+    if (!ok) setMsg('O download não foi concluído.');
   };
 
   const importFile = async (f: File) => {
@@ -108,7 +106,16 @@ export default function ProfilePage() {
 
       <div className="card">
         <h3 className="mt0">Backup do progresso</h3>
-        <p className="small muted">Seu progresso fica salvo neste navegador. Exporte um arquivo para guardar ou levar para outro aparelho.</p>
+        <p className="small muted">
+          {cloud === 'cloud'
+            ? '☁️ Seu progresso está salvo na sua conta e sincroniza entre aparelhos.'
+            : cloud === 'connecting'
+              ? 'Conectando ao armazenamento da sua conta…'
+              : cloud === 'error'
+                ? 'Não consegui salvar na sua conta agora; o progresso continua salvo neste navegador.'
+                : 'Seu progresso fica salvo neste navegador.'}{' '}
+          Exporte um arquivo para guardar ou levar para outro aparelho.
+        </p>
         <div className="row gap wrap">
           <button className="btn" onClick={exportData}>⬇ Exportar progresso</button>
           <button className="btn ghost" onClick={() => fileRef.current?.click()}>⬆ Importar progresso</button>

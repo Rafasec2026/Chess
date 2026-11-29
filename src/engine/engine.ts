@@ -32,8 +32,13 @@ export interface AnalyzeOptions {
 
 type Listener = (line: string) => void;
 
-function engineUrl(): string {
-  return new URL('engine/stockfish-18-lite-single.js', document.baseURI).href;
+const ENGINE_FILES = [
+  { file: 'engine/stockfish-18-lite-single.js', timeout: 20000 }, // WASM (rápido)
+  { file: 'engine/stockfish-18-asm.js', timeout: 60000 }, // reserva sem WebAssembly
+];
+
+function engineUrl(file: string): string {
+  return new URL(file, document.baseURI).href;
 }
 
 export class AbortedError extends Error {
@@ -53,36 +58,60 @@ class StockfishEngine {
 
   private start(): Promise<void> {
     if (this.readyPromise) return this.readyPromise;
-    this.readyPromise = new Promise<void>((resolve, reject) => {
+    this.readyPromise = (async () => {
+      let lastErr: unknown = null;
+      for (const f of ENGINE_FILES) {
+        try {
+          await this.boot(engineUrl(f.file), f.timeout);
+          this.failed = null;
+          return;
+        } catch (e) {
+          lastErr = e;
+          this.worker?.terminate();
+          this.worker = null;
+          this.listeners.clear();
+        }
+      }
+      this.failed = String((lastErr as Error)?.message ?? lastErr ?? 'Falha ao carregar o motor');
+      this.readyPromise = null;
+      throw new Error(this.failed);
+    })();
+    return this.readyPromise;
+  }
+
+  private boot(url: string, timeoutMs: number): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      let done = false;
+      const fail = (msg: string) => {
+        if (done) return;
+        done = true;
+        reject(new Error(msg));
+      };
       try {
-        this.worker = new Worker(engineUrl());
+        this.worker = new Worker(url);
       } catch (e) {
-        this.failed = String(e);
-        reject(e);
+        fail(String(e));
         return;
       }
       this.worker.onmessage = (e: MessageEvent) => {
         const text = typeof e.data === 'string' ? e.data : String(e.data);
         for (const line of text.split('\n')) if (line) this.listeners.forEach((l) => l(line));
       };
-      this.worker.onerror = (e) => {
-        this.failed = e.message || 'Falha ao carregar o motor';
-        reject(new Error(this.failed));
-      };
-      const timer = setTimeout(() => {
-        this.failed = 'Tempo esgotado ao iniciar o motor';
-        reject(new Error(this.failed));
-      }, 30000);
+      this.worker.onerror = (e) => fail(e.message || 'Falha ao carregar o motor');
+      const timer = setTimeout(() => fail('Tempo esgotado ao iniciar o motor'), timeoutMs);
+      this.opts = {};
       this.waitFor((l) => l === 'uciok').then(async () => {
         this.send('setoption name Hash value 32');
         this.send('isready');
         await this.waitFor((l) => l === 'readyok');
         clearTimeout(timer);
-        resolve();
+        if (!done) {
+          done = true;
+          resolve();
+        }
       });
       this.send('uci');
     });
-    return this.readyPromise;
   }
 
   private send(cmd: string) {

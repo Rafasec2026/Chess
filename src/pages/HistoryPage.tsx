@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProgress } from '../store/progress';
 
@@ -6,6 +7,7 @@ const MODE: Record<string, string> = { rated: 'Valendo ELO', casual: 'Treino', e
 export default function HistoryPage() {
   const games = useProgress((s) => s.games);
   const del = useProgress((s) => s.deleteGame);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   return (
     <div className="page">
       <div className="row between wrap">
@@ -33,7 +35,14 @@ export default function HistoryPage() {
               </div>
               <div className="gr-actions">
                 {g.moves.length > 0 && <Link className="btn small primary" to={`/analise/${g.id}`}>{g.analysis ? 'Ver análise' : 'Analisar'}</Link>}
-                <button className="btn small ghost" onClick={() => confirm('Excluir esta partida?') && del(g.id)} aria-label="Excluir">🗑</button>
+                {confirmId === g.id ? (
+                  <>
+                    <button className="btn small danger" onClick={() => { del(g.id); setConfirmId(null); }}>Excluir</button>
+                    <button className="btn small ghost" onClick={() => setConfirmId(null)}>Cancelar</button>
+                  </>
+                ) : (
+                  <button className="btn small ghost" onClick={() => setConfirmId(g.id)} aria-label="Excluir partida">🗑</button>
+                )}
               </div>
             </div>
           );
