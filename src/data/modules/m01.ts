@@ -147,8 +147,8 @@ export const m01: Module = {
           type: 'collect',
           title: 'Minijogo: o passeio do rei',
           fen: '8/8/8/7p/6p1/5p2/4p3/4K3 w - - 0 1',
-          maxMoves: 6,
-          body: 'Capture os peões com o rei, uma casa por vez.',
+          maxMoves: 8,
+          body: 'Capture os quatro peões com o rei, uma casa por vez. **Atenção:** o rei não pode capturar um peão que esteja protegido por outro peão, porque estaria entrando numa casa atacada. Descubra por qual peão começar!',
         },
         {
           type: 'diagram',

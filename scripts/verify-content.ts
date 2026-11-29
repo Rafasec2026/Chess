@@ -110,6 +110,35 @@ function checkFen(where: string, fen: string, allowNoKings = false) {
   return true;
 }
 
+/** Menor número de lances para capturar todas as peças pretas (que não se movem), ou null. */
+function collectMinMoves(fen: string, limit: number): number | null {
+  const setW = (f: string) => {
+    const p = f.split(' ');
+    p[1] = 'w';
+    p[3] = '-';
+    return p.join(' ');
+  };
+  const left = (f: string) => new Chess(f, { skipValidation: true }).board().flat().filter((x) => x && x.color === 'b' && x.type !== 'k').length;
+  let frontier = [fen];
+  const seen = new Set([fen.split(' ')[0]]);
+  for (let d = 1; d <= limit; d++) {
+    const next: string[] = [];
+    for (const f of frontier) {
+      for (const m of new Chess(f, { skipValidation: true }).moves({ verbose: true })) {
+        const c = new Chess(f, { skipValidation: true });
+        c.move(m);
+        const nf = setW(c.fen());
+        if (seen.has(nf.split(' ')[0])) continue;
+        seen.add(nf.split(' ')[0]);
+        if (left(nf) === 0) return d;
+        next.push(nf);
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}
+
 async function checkExercise(eng: Engine, where: string, ex: Exercise) {
   if (!checkFen(where, ex.fen)) return;
   const g = new Chess(ex.fen);
@@ -157,7 +186,12 @@ async function main() {
       for (const [si, st] of l.steps.entries()) {
         const where = `${l.id}#${si}`;
         if (st.type === 'diagram') checkFen(where, st.fen, true);
-        if (st.type === 'collect') checkFen(where, st.fen, true);
+        if (st.type === 'collect' && checkFen(where, st.fen, true)) {
+          const limit = st.maxMoves ?? 12;
+          const min = collectMinMoves(st.fen, limit);
+          if (min === null) err(where, `minijogo sem solução em até ${limit} lances: ${st.fen}`);
+          else if (min < limit - 3) warn(where, `limite folgado: mínimo ${min}, limite ${limit}`);
+        }
         if (st.type === 'quiz' && st.fen) checkFen(where, st.fen);
         if (st.type === 'quiz' && (st.answer < 0 || st.answer >= st.options.length)) err(where, 'resposta fora das opções');
         if (st.type === 'line') {

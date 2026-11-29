@@ -9,13 +9,24 @@ export default function CollectBoard({ fen, maxMoves, onDone }: { fen: string; m
   const [moves, setMoves] = useState(0);
   const [last, setLast] = useState<[string, string] | null>(null);
   const [state, setState] = useState<'playing' | 'won' | 'lost'>('playing');
+  const [warn, setWarn] = useState<string | null>(null);
 
   useEffect(() => {
     setPos(fen);
     setMoves(0);
     setLast(null);
     setState('playing');
+    setWarn(null);
   }, [fen]);
+
+  const onIllegal = (from: string) => {
+    const p = makeGame(pos).get(from as never) as { type: string } | null;
+    setWarn(
+      p?.type === 'k'
+        ? 'Lance ilegal: essa casa está atacada (ou o peão está protegido). O rei nunca pode ir para uma casa atacada.'
+        : 'Essa peça não pode ir para essa casa.',
+    );
+  };
 
   const remaining = useMemo(() => {
     const g = makeGame(pos);
@@ -28,6 +39,7 @@ export default function CollectBoard({ fen, maxMoves, onDone }: { fen: string; m
     const m = tryMove(g, from + to + (promotion ?? ''));
     if (!m) return false;
     playMoveSound(m.san);
+    setWarn(null);
     const next = setTurn(g.fen(), 'w');
     const n = moves + 1;
     setPos(next);
@@ -48,7 +60,7 @@ export default function CollectBoard({ fen, maxMoves, onDone }: { fen: string; m
   return (
     <div className="exercise">
       <div className="exercise-board">
-        <Board id="collect" fen={pos} movable={state === 'playing' ? 'w' : false} onMove={onMove} lastMove={last} showCheck={false} />
+        <Board id="collect" fen={pos} movable={state === 'playing' ? 'w' : false} onMove={onMove} onIllegal={onIllegal} lastMove={last} showCheck={false} />
       </div>
       <div className="exercise-side">
         <div className={`ex-status ${state === 'won' ? 'ex-solved' : state === 'lost' ? 'ex-failed' : 'ex-playing'}`}>
@@ -56,8 +68,9 @@ export default function CollectBoard({ fen, maxMoves, onDone }: { fen: string; m
           {state === 'won' && `✓ Muito bem! Tudo capturado em ${moves} lances.`}
           {state === 'lost' && '✗ Acabaram os lances. Tente um caminho mais curto!'}
         </div>
+        {warn && state === 'playing' && <div className="hint">⚠️ {warn}</div>}
         {state !== 'playing' && (
-          <button className="btn ghost small" onClick={() => { setPos(fen); setMoves(0); setLast(null); setState('playing'); }}>↺ Jogar de novo</button>
+          <button className="btn ghost small" onClick={() => { setPos(fen); setMoves(0); setLast(null); setState('playing'); setWarn(null); }}>↺ Jogar de novo</button>
         )}
       </div>
     </div>

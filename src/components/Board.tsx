@@ -34,6 +34,8 @@ export interface BoardProps {
   showCheck?: boolean;
   /** usado nos minijogos sem rei */
   skipLegality?: boolean;
+  /** chamado quando o aluno tenta um lance ilegal com uma peça sua */
+  onIllegal?: (from: string, to: string) => void;
 }
 
 export default function Board({
@@ -47,6 +49,7 @@ export default function Board({
   lastMove = null,
   id = 'board',
   showCheck = true,
+  onIllegal,
 }: BoardProps) {
   const settings = useProgress((s) => s.settings);
   const theme = BOARD_THEMES[settings.boardTheme] ?? BOARD_THEMES.verde;
@@ -83,7 +86,9 @@ export default function Board({
   const onDrop = (from: BoardSquare, to: BoardSquare): boolean => {
     setSelected(null);
     if (!canInteract) return false;
-    return attempt(from, to);
+    const ok = attempt(from, to);
+    if (!ok && from !== to) onIllegal?.(from, to);
+    return ok;
   };
 
   const onSquareClick = (sq: BoardSquare) => {
@@ -98,6 +103,11 @@ export default function Board({
         const from = selected;
         setSelected(null);
         attempt(from, sq);
+        return;
+      }
+      if (!piece || piece.color !== turn) {
+        onIllegal?.(selected, sq);
+        setSelected(null);
         return;
       }
     }
